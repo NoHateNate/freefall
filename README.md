@@ -78,6 +78,8 @@ Why this model: it is a current Ollama vision model trained for GUI / computer-u
 
 Change the model in the Freefall window or in `%APPDATA%\freefall\config.json` (`~/.config/freefall/config.json` on Linux/macOS).
 
+Ollama thinking is off by default (`"think": false`) so each step returns the action JSON without a long reasoning trace. Set `"think": true` in that file to turn it back on. `"num_predict"` caps generated tokens per step (default 512).
+
 The model layer is a small interface (`freefall.models.base.VisionModel`). Ollama is the default backend. Other local backends can be added without changing the agent loop.
 
 ## How to use

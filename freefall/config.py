@@ -12,6 +12,7 @@ DEFAULT_MODEL = "qwen3-vl:8b"
 DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
 DEFAULT_STEP_LIMIT = 25
 DEFAULT_WHISPER_MODEL = "base"
+DEFAULT_NUM_PREDICT = 512
 STOP_HOTKEY = "<f8>"
 PTT_HOTKEY = "<f9>"
 
@@ -43,6 +44,8 @@ class Config:
     mouse_takeover_px: int = 12
     screenshot_max_width: int = 1280
     coord_space: str = "auto"  # auto | pixels | norm1000 | norm1
+    think: bool = False
+    num_predict: int = DEFAULT_NUM_PREDICT
     stop_hotkey: str = STOP_HOTKEY
     ptt_hotkey: str = PTT_HOTKEY
     extra: dict = field(default_factory=dict)
