@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import threading
 import tkinter as tk
+from pathlib import Path
 from tkinter import messagebox
+
+from PIL import ImageTk
 
 from freefall.capture import MssScreenshot
 from freefall.config import Config
@@ -17,13 +20,26 @@ from freefall.overlay import LiveOverlay
 from freefall.platform_win import enable_dpi_awareness
 from freefall.safety import RiskKind, SafetyGate
 from freefall.stt import LocalWhisper, PushToTalkRecorder, SpeechError
+from freefall.theme import (
+    CRIMSON,
+    GLOW,
+    GLOW_HOT,
+    INPUT_BG,
+    MUTED,
+    NEAR_BLACK,
+    ORANGE,
+    PANEL,
+    STOP_BG,
+    STOP_FG,
+    TEXT,
+)
+from freefall.visuals import make_icon, make_panel_background
 
 
-BG = "#0b1220"
-FG = "#f5f8fc"
-ACCENT = "#38dcff"
-MUTED = "#93a4bb"
-PANEL = "#121a2b"
+BG = NEAR_BLACK
+FG = TEXT
+ACCENT = GLOW
+
 
 
 class TkConfirmer:
@@ -50,8 +66,11 @@ class FreefallApp:
         self.root = tk.Tk()
         self.root.title("Freefall")
         self.root.configure(bg=BG)
-        self.root.geometry("520x420")
-        self.root.minsize(480, 380)
+        self.root.geometry("560x500")
+        self.root.minsize(500, 440)
+        self._bg_photo = None
+        self._icon_photo = None
+        self._apply_icon()
 
         self.status = tk.StringVar(value="Ready. Type a request or hold F9 to talk.")
         self.command = tk.StringVar()
@@ -78,49 +97,99 @@ class FreefallApp:
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.root.after(200, self._start_hotkeys)
 
-    def _build(self) -> None:
-        pad = {"padx": 16, "pady": 6}
-        title = tk.Label(self.root, text="Freefall", bg=BG, fg=ACCENT, font=("Segoe UI", 22, "bold"))
-        title.pack(anchor="w", padx=16, pady=(16, 0))
-        sub = tk.Label(
-            self.root,
-            text="Local computer-use agent  ·  $0  ·  no accounts",
-            bg=BG, fg=MUTED, font=("Segoe UI", 10),
-        )
-        sub.pack(anchor="w", padx=16)
+    def _apply_icon(self) -> None:
+        try:
+            icon_path = Path(__file__).resolve().parent.parent / "assets" / "icon.png"
+            if icon_path.exists():
+                from PIL import Image
 
-        tk.Label(self.root, text="What should I do?", bg=BG, fg=FG, font=("Segoe UI", 11)).pack(anchor="w", **pad)
-        entry = tk.Entry(self.root, textvariable=self.command, font=("Segoe UI", 12), bg=PANEL, fg=FG, insertbackground=FG, relief="flat")
-        entry.pack(fill="x", padx=16, ipady=8)
+                icon = Image.open(icon_path)
+            else:
+                icon = make_icon(64)
+            self._icon_photo = ImageTk.PhotoImage(icon)
+            self.root.iconphoto(True, self._icon_photo)
+        except Exception:
+            pass
+
+    def _build(self) -> None:
+        self.canvas = tk.Canvas(self.root, highlightthickness=0, bd=0, bg=BG)
+        self.canvas.pack(fill="both", expand=True)
+        w, h = 560, 500
+        self._bg_photo = ImageTk.PhotoImage(make_panel_background(w, h))
+        self.canvas.create_image(0, 0, image=self._bg_photo, anchor="nw")
+
+        self.canvas.create_text(28, 36, anchor="w", text="Freefall", fill=GLOW_HOT, font=("Segoe UI", 22, "bold"))
+        self.canvas.create_text(
+            28, 64, anchor="w",
+            text="Local computer-use agent  ·  $0  ·  no accounts",
+            fill=MUTED, font=("Segoe UI", 10),
+        )
+        self.canvas.create_text(28, 98, anchor="w", text="What should I do?", fill=FG, font=("Segoe UI", 11))
+
+        entry = tk.Entry(
+            self.canvas, textvariable=self.command, font=("Segoe UI", 12),
+            bg=INPUT_BG, fg=FG, insertbackground=GLOW, relief="flat",
+            highlightthickness=1, highlightbackground=CRIMSON, highlightcolor=GLOW,
+        )
+        self.canvas.create_window(28, 118, anchor="nw", window=entry, width=504, height=36)
         entry.bind("<Return>", lambda _e: self.run_typed())
         entry.focus_set()
 
-        row = tk.Frame(self.root, bg=BG)
-        row.pack(fill="x", padx=16, pady=10)
-        tk.Button(row, text="Run", command=self.run_typed, bg=ACCENT, fg="#041018", relief="flat", padx=16, pady=6).pack(side="left")
-        tk.Button(row, text="Hold to talk (F9)", command=self._ptt_click, bg=PANEL, fg=FG, relief="flat", padx=12, pady=6).pack(side="left", padx=8)
-        tk.Button(row, text="Stop (F8)", command=self.stop, bg="#3a1d24", fg="#ffb4b4", relief="flat", padx=12, pady=6).pack(side="left")
-
-        opts = tk.Frame(self.root, bg=BG)
-        opts.pack(fill="x", padx=16)
-        tk.Checkbutton(opts, text="Dry-run (plan only)", variable=self.dry_run, bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG).pack(side="left")
-        tk.Checkbutton(opts, text="Guide mode", variable=self.guide, bg=BG, fg=FG, selectcolor=PANEL, activebackground=BG, activeforeground=FG).pack(side="left", padx=12)
-
-        model_row = tk.Frame(self.root, bg=BG)
-        model_row.pack(fill="x", padx=16, pady=8)
-        tk.Label(model_row, text="Ollama model", bg=BG, fg=MUTED).pack(side="left")
-        tk.Entry(model_row, textvariable=self.model_name, bg=PANEL, fg=FG, insertbackground=FG, relief="flat", width=24).pack(side="left", padx=8)
-
-        self.next_btn = tk.Button(self.root, text="Next guide step", command=self._guide_next, bg=PANEL, fg=FG, relief="flat")
-        self.next_btn.pack(anchor="w", padx=16, pady=4)
-
-        tk.Label(self.root, textvariable=self.status, bg=BG, fg=FG, wraplength=480, justify="left", font=("Segoe UI", 10)).pack(anchor="w", padx=16, pady=12)
-        hint = tk.Label(
-            self.root,
-            text="Move the mouse to take over. F8 stops. Risky steps ask first.",
-            bg=BG, fg=MUTED, font=("Segoe UI", 9),
+        run_btn = tk.Button(
+            self.canvas, text="Run", command=self.run_typed, bg=ORANGE, fg=NEAR_BLACK,
+            activebackground=GLOW, activeforeground=NEAR_BLACK, relief="flat", padx=16, pady=6,
         )
-        hint.pack(anchor="w", padx=16, pady=(0, 12))
+        talk_btn = tk.Button(
+            self.canvas, text="Hold to talk (F9)", command=self._ptt_click, bg=PANEL, fg=FG,
+            activebackground=CRIMSON, activeforeground=FG, relief="flat", padx=12, pady=6,
+        )
+        stop_btn = tk.Button(
+            self.canvas, text="Stop (F8)", command=self.stop, bg=STOP_BG, fg=STOP_FG,
+            activebackground=CRIMSON, activeforeground=GLOW_HOT, relief="flat", padx=12, pady=6,
+        )
+        self.canvas.create_window(28, 168, anchor="nw", window=run_btn)
+        self.canvas.create_window(108, 168, anchor="nw", window=talk_btn)
+        self.canvas.create_window(268, 168, anchor="nw", window=stop_btn)
+
+        dry = tk.Checkbutton(
+            self.canvas, text="Dry-run (plan only)", variable=self.dry_run, bg=NEAR_BLACK, fg=FG,
+            selectcolor=PANEL, activebackground=NEAR_BLACK, activeforeground=GLOW,
+        )
+        guide = tk.Checkbutton(
+            self.canvas, text="Guide mode", variable=self.guide, bg=NEAR_BLACK, fg=FG,
+            selectcolor=PANEL, activebackground=NEAR_BLACK, activeforeground=GLOW,
+        )
+        self.canvas.create_window(28, 214, anchor="nw", window=dry)
+        self.canvas.create_window(190, 214, anchor="nw", window=guide)
+
+        self.canvas.create_text(28, 258, anchor="w", text="Ollama model", fill=MUTED, font=("Segoe UI", 10))
+        model_entry = tk.Entry(
+            self.canvas, textvariable=self.model_name, bg=INPUT_BG, fg=FG,
+            insertbackground=GLOW, relief="flat",
+            highlightthickness=1, highlightbackground=CRIMSON, highlightcolor=GLOW,
+        )
+        self.canvas.create_window(130, 246, anchor="nw", window=model_entry, width=180, height=28)
+
+        self.next_btn = tk.Button(
+            self.canvas, text="Next guide step", command=self._guide_next,
+            bg=PANEL, fg=GLOW, activebackground=CRIMSON, activeforeground=GLOW_HOT, relief="flat",
+        )
+        self.canvas.create_window(28, 290, anchor="nw", window=self.next_btn)
+
+        self._status_item = self.canvas.create_text(
+            28, 340, anchor="nw", text=self.status.get(), fill=FG,
+            font=("Segoe UI", 10), width=500,
+        )
+        self.status.trace_add("write", self._sync_status)
+        self.canvas.create_text(
+            28, 400, anchor="nw",
+            text="Move the mouse to take over. F8 stops. Risky steps ask first.",
+            fill=MUTED, font=("Segoe UI", 9), width=500,
+        )
+
+    def _sync_status(self, *_args) -> None:
+        if hasattr(self, "canvas") and hasattr(self, "_status_item"):
+            self.canvas.itemconfigure(self._status_item, text=self.status.get())
 
     def _start_hotkeys(self) -> None:
         try:

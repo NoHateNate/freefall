@@ -107,9 +107,9 @@ def main() -> int:
         raise SystemExit("no overlay frames produced")
 
     gif_path = outdir / "dry-run-overlay.gif"
-    png_path = outdir / "dry-run-overlay.png"
+    png_path = outdir / "dry-run-overlay.jpg"
     preview = [_shrink(f, 1280) for f in frames]
-    preview[0].save(png_path, optimize=True)
+    preview[0].save(png_path, quality=86, optimize=True)
     preview[0].save(
         gif_path,
         save_all=True,
@@ -127,7 +127,7 @@ def main() -> int:
         step=1,
         step_limit=8,
     )
-    _shrink(guide, 1280).save(outdir / "guide-overlay.png", optimize=True)
+    _shrink(guide, 1280).save(outdir / "guide-overlay.jpg", quality=86, optimize=True)
     print(f"wrote {png_path}")
     print(f"wrote {gif_path}")
     return 0 if result.status.value == "done" else 1

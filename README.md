@@ -1,5 +1,7 @@
 # Freefall
 
+![Freefall](assets/banner.jpg)
+
 Freefall is a free, local computer-use agent. You speak or type a request, it looks at your screen, and it clicks, types, and moves between apps while you watch. You can take the mouse back at any time. Guide mode circles the next control and tells you what to do instead of acting for you.
 
 It is a free, local alternative to paid computer-use agents. The idea is inspired by Skydive, a voice-driven computer-use agent that shipped in a desktop chat app in late 2026.
@@ -12,7 +14,7 @@ Still frame from the same dry-run:
 
 ![Dry-run overlay still](assets/dry-run-overlay.jpg)
 
-![Freefall control panel](assets/ui.png)
+![Freefall control panel](assets/ui.jpg)
 
 ## What it does
 
@@ -128,10 +130,11 @@ pytest -q
 
 Tests cover the action parser/executor, safety gating (risky confirmation, mouse takeover, stop hotkey), and the agent loop with a mocked model and mocked input.
 
-Regenerate the overlay demo:
+Regenerate the overlay demo and brand images:
 
 ```bash
 python scripts/demo_dry_run.py --outdir assets
+python scripts/build_brand_assets.py
 ```
 
 ## License
