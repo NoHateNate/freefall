@@ -1,35 +1,33 @@
-"""Freefall thermal-glow palette. Sampled from the grainy heat-map look."""
+"""Freefall thermal-glow palette. Vivid indigo through yellow-gold, no brown."""
 
 from __future__ import annotations
 
-NEAR_BLACK = "#0B061D"
-INDIGO = "#271C90"
-VIOLET = "#702D82"
-MAROON = "#8D2631"
-CRIMSON = "#CD3449"
-RED_ORANGE = "#D84832"
-RED_ORANGE_HOT = "#DE5A27"
-ORANGE = "#E67422"
-GLOW = "#F5C03A"
-GLOW_HOT = "#FFE08A"
-TEXT = "#F8EBD2"
-MUTED = "#C9A48A"
-PANEL = "#140A24"
-PANEL_EDGE = "#3A1840"
-STOP_BG = "#8D2631"
-STOP_FG = "#FFE08A"
-INPUT_BG = "#1A0C28"
+NEAR_BLACK = "#07040F"
+INDIGO = "#2A1C9C"
+VIOLET = "#6B2BB8"
+MAGENTA = "#E23A78"
+CRIMSON = "#F0284A"
+RED_ORANGE = "#FF4A28"
+ORANGE = "#FF7A14"
+GLOW = "#FFC93C"
+GLOW_HOT = "#FFE27A"
+TEXT = "#FFF6E4"
+MUTED = "#E4D4F5"
+PANEL = "#12081C"
+PANEL_EDGE = "#6B2BB8"
+STOP_BG = "#C41838"
+STOP_FG = "#FFE27A"
+INPUT_BG = "#140A22"
 
 RGB = {
-    "near_black": (0x0B, 0x06, 0x1D),
-    "indigo": (0x27, 0x1C, 0x90),
-    "violet": (0x70, 0x2D, 0x82),
-    "maroon": (0x8D, 0x26, 0x31),
-    "crimson": (0xCD, 0x34, 0x49),
-    "red_orange": (0xD8, 0x48, 0x32),
-    "red_orange_hot": (0xDE, 0x5A, 0x27),
-    "orange": (0xE6, 0x74, 0x22),
-    "glow": (0xF5, 0xC0, 0x3A),
-    "glow_hot": (0xFF, 0xE0, 0x8A),
-    "text": (0xF8, 0xEB, 0xD2),
+    "near_black": (0x07, 0x04, 0x0F),
+    "indigo": (0x2A, 0x1C, 0x9C),
+    "violet": (0x6B, 0x2B, 0xB8),
+    "magenta": (0xE2, 0x3A, 0x78),
+    "crimson": (0xF0, 0x28, 0x4A),
+    "red_orange": (0xFF, 0x4A, 0x28),
+    "orange": (0xFF, 0x7A, 0x14),
+    "glow": (0xFF, 0xC9, 0x3C),
+    "glow_hot": (0xFF, 0xE2, 0x7A),
+    "text": (0xFF, 0xF6, 0xE4),
 }
