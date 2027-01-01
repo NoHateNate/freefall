@@ -11,7 +11,7 @@ build/
 *.log
 .DS_Store
 Thumbs.db
-models/
-whisper-models/
+/models/
+/whisper-models/
 .idea/
 .vscode/
