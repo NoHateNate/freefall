@@ -43,7 +43,13 @@ def _doctor(model_override: str) -> int:
     print("Freefall doctor")
     print(f"  model: {cfg.model}")
     print(f"  ollama: {cfg.ollama_host}")
-    model = build_model("ollama", model=cfg.model, host=cfg.ollama_host)
+    model = build_model(
+        "ollama",
+        model=cfg.model,
+        host=cfg.ollama_host,
+        think=cfg.think,
+        num_predict=cfg.num_predict,
+    )
     ok, msg = model.available()
     print(f"  vision: {'OK' if ok else 'NOT READY'} — {msg}")
     try:
@@ -93,7 +99,13 @@ def _dry_run(args: argparse.Namespace) -> int:
             ]
         )
     else:
-        model = build_model("ollama", model=model_name, host=cfg.ollama_host)
+        model = build_model(
+            "ollama",
+            model=model_name,
+            host=cfg.ollama_host,
+            think=cfg.think,
+            num_predict=cfg.num_predict,
+        )
 
     safety = SafetyGate(confirmer=AutoConfirm(), step_limit=8, confirm_risky=True)
     loop = AgentLoop(

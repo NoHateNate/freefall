@@ -279,6 +279,8 @@ class FreefallApp:
                 model=self.config.model,
                 host=self.config.ollama_host,
                 coord_space=self.config.coord_space,
+                think=self.config.think,
+                num_predict=self.config.num_predict,
             )
             ok, msg = model.available()
             if not ok:
