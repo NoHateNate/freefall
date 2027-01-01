@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freefall"
+version = "0.1.0"
+description = "Free, local-only voice agent that sees your screen and clicks and types for you."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "NoHateNate" }]
+dependencies = [
+  "pillow>=10.0",
+  "mss>=9.0",
+  "pynput>=1.7",
+]
+
+[project.optional-dependencies]
+speech = ["faster-whisper>=1.0", "sounddevice>=0.4", "numpy>=1.24"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+freefall = "freefall.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["freefall*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
